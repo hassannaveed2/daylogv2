@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-canvas: #F6F8FB;
+  --bg-rail: #1C212D;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #F1F4F9;
+  --border-hairline: #E8ECF2;
+  --text-primary: #151923;
+  --text-secondary: #5C6475;
+  --text-muted: #8C95A6;
+  --accent-green: #12B76A;
+  --accent-green-hover: #0E9F5B;
+  --accent-green-soft: #ECFDF3;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: #D1FADF;
+    color: #151923;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.soft-card {
+  background-color: #FFFFFF;
+  border: 1px solid #EEF1F6;
+  border-radius: 1.25rem;
+  box-shadow: 0 6px 24px -6px rgba(17, 24, 39, 0.05);
+}

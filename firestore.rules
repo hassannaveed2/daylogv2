@@ -1,0 +1,244 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function ownsProject(projectId) {
+      return exists(/databases/$(database)/documents/projects/$(projectId)) &&
+        get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'dailyGoalHours', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'dailyGoalHours', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.dailyGoalHours is number && data.dailyGoalHours >= 1 && data.dailyGoalHours <= 24 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'clientOrArea', 'color', 'archived', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'name', 'clientOrArea', 'color', 'archived', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.clientOrArea is string && data.clientOrArea.size() <= 60 &&
+        data.color is string && data.color.size() == 7 && data.color.matches('^#[0-9A-Fa-f]{6}$') &&
+        data.archived is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTimeEntry(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'projectId', 'dateKey', 'durationMinutes', 'note', 'entryMode', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'projectId', 'dateKey', 'durationMinutes', 'note', 'entryMode', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.projectId) &&
+        isValidDateKey(data.dateKey) &&
+        data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 1440 &&
+        data.note is string && data.note.size() <= 240 &&
+        data.entryMode is string && data.entryMode.size() <= 10 && data.entryMode in ['timer', 'manual'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDailyReport(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'dateKey', 'summary', 'blockers', 'status', 'totalMinutes', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'dateKey', 'summary', 'blockers', 'status', 'totalMinutes', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidDateKey(data.dateKey) &&
+        data.summary is string && data.summary.size() <= 3000 &&
+        data.blockers is string && data.blockers.size() <= 1500 &&
+        data.status is string && data.status.size() <= 16 && data.status in ['draft', 'submitted'] &&
+        data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 1440 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'projectId', 'title', 'description', 'status', 'priority', 'dueDate', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'projectId', 'title', 'description', 'status', 'priority', 'dueDate', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.projectId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.status is string && data.status.size() <= 16 && data.status in ['todo', 'in_progress', 'done'] &&
+        data.priority is string && data.priority.size() <= 10 && data.priority in ['low', 'medium', 'high'] &&
+        data.dueDate is string && data.dueDate.size() <= 10 && (data.dueDate == '' || isValidDateKey(data.dueDate)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['dailyGoalHours', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'dailyGoalHours', 'updatedAt'])
+        );
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().id == projectId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(projectId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidProject(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'clientOrArea', 'color', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['archived', 'updatedAt'])
+        );
+      allow delete: if isValidId(projectId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    match /timeEntries/{entryId} {
+      allow get: if isValidId(entryId) && isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(entryId) &&
+        isValidTimeEntry(incoming()) &&
+        incoming().id == entryId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ownsProject(incoming().projectId);
+      allow update: if isVerified() &&
+        isValidId(entryId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidTimeEntry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['projectId', 'durationMinutes', 'note', 'dateKey', 'updatedAt']) &&
+            ownsProject(incoming().projectId)
+          ) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['durationMinutes', 'note', 'updatedAt'])
+        );
+      allow delete: if isValidId(entryId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    match /dailyReports/{reportId} {
+      allow get: if isValidId(reportId) && isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(reportId) &&
+        isValidDailyReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(reportId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidDailyReport(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['summary', 'blockers', 'status', 'totalMinutes', 'updatedAt']);
+      allow delete: if isValidId(reportId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isValidId(taskId) && isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(taskId) &&
+        isValidTask(incoming()) &&
+        incoming().id == taskId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ownsProject(incoming().projectId);
+      allow update: if isVerified() &&
+        isValidId(taskId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidTask(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'status', 'priority', 'dueDate', 'updatedAt']) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['projectId', 'title', 'description', 'status', 'priority', 'dueDate', 'updatedAt']) &&
+            ownsProject(incoming().projectId)
+          )
+        );
+      allow delete: if isValidId(taskId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+  }
+}
