@@ -57,7 +57,7 @@ export function ProjectColorPicker({
             aria-label={swatch.label}
             className={`${circleSize} rounded-full cursor-pointer transition-transform ${
               selected
-                ? 'ring-2 ring-offset-2 ring-[#12B76A] scale-105'
+                ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#151B25] ring-[#12B76A] scale-105'
                 : 'hover:scale-105'
             }`}
             style={{ backgroundColor: swatch.hex }}
@@ -70,8 +70,8 @@ export function ProjectColorPicker({
         title="Pick custom color"
         className={`relative ${circleSize} rounded-full cursor-pointer transition-transform flex items-center justify-center overflow-hidden ${
           !isPreset
-            ? 'ring-2 ring-offset-2 ring-[#12B76A] scale-105'
-            : 'border border-[#D0D7E2] hover:scale-105'
+            ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#151B25] ring-[#12B76A] scale-105'
+            : 'border border-[#D0D7E2] dark:border-[#344156] hover:scale-105'
         }`}
         style={{
           background: !isPreset
@@ -93,7 +93,7 @@ export function ProjectColorPicker({
       </label>
 
       {showHexInput && (
-        <div className="inline-flex items-center gap-1.5 ml-0.5 px-2.5 py-1 bg-[#F6F8FB] border border-[#E8ECF2] rounded-full">
+        <div className="inline-flex items-center gap-1.5 ml-0.5 px-2.5 py-1 bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-full">
           <span
             className="w-2.5 h-2.5 rounded-full shrink-0"
             style={{ backgroundColor: value }}
@@ -107,7 +107,7 @@ export function ProjectColorPicker({
             maxLength={7}
             aria-label="Custom hex color code"
             placeholder="#12B76A"
-            className="w-[62px] text-xs font-mono tabular-nums text-[#151923] bg-transparent focus:outline-none uppercase"
+            className="w-[62px] text-xs font-mono tabular-nums text-[#151923] dark:text-[#F1F5F9] bg-transparent focus:outline-none uppercase"
           />
         </div>
       )}

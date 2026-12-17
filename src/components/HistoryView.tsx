@@ -113,20 +113,20 @@ export function HistoryView({
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#8C95A6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#8C95A6] dark:text-[#7B879B] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Filter summaries, blockers, or projects..."
-            className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-[#EEF1F6] rounded-full text-[#151923] focus:outline-none focus:border-[#12B76A]"
+            className="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-[#151B25] border border-[#EEF1F6] dark:border-[#232C3B] rounded-full text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] focus:outline-none focus:border-[#12B76A]"
           />
         </div>
 
         <div
           role="tablist"
           aria-label="Filter report history"
-          className="inline-flex items-center p-1 bg-white border border-[#EEF1F6] rounded-full self-start"
+          className="inline-flex items-center p-1 bg-white dark:bg-[#151B25] border border-[#EEF1F6] dark:border-[#232C3B] rounded-full self-start"
         >
           {(
             [
@@ -145,7 +145,7 @@ export function HistoryView({
               className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                 filter === tab.id
                   ? 'bg-[#12B76A] text-white'
-                  : 'text-[#5C6475] hover:text-[#151923]'
+                  : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
               }`}
             >
               {tab.label}
@@ -162,10 +162,10 @@ export function HistoryView({
         </div>
       ) : filteredRecords.length === 0 ? (
         <section className="soft-card p-12 text-center">
-          <h2 className="font-display text-base font-semibold text-[#151923] mb-1">
+          <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9] mb-1">
             No matching daily reports found
           </h2>
-          <p className="text-sm text-[#5C6475]">
+          <p className="text-sm text-[#5C6475] dark:text-[#A3B0C2]">
             {records.length === 0
               ? 'Once you log time or save a daily report, your archive will appear here.'
               : 'Try clearing your search or switching the status filter.'}
@@ -231,13 +231,13 @@ export function HistoryView({
 
             return (
               <article key={rec.dateKey} className="soft-card p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F1F4F9]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
                   <div>
-                    <h2 className="font-display text-base font-semibold text-[#151923]">
+                    <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
                       {formatDateReadable(rec.dateKey)}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8C95A6] mt-1">
-                      <span className="font-mono tabular-nums text-[#151923] font-semibold">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8C95A6] dark:text-[#7B879B] mt-1">
+                      <span className="font-mono tabular-nums text-[#151923] dark:text-[#F1F5F9] font-semibold">
                         {formatDurationMinutes(rec.totalMinutes)}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -252,7 +252,7 @@ export function HistoryView({
                           Submitted
                         </span>
                       ) : rec.report?.status === 'draft' ? (
-                        <span className="inline-flex items-center gap-1 text-[#F79009] font-medium">
+                        <span className="inline-flex items-center gap-1 text-[#F79009] dark:text-[#FBBF24] font-medium">
                           <Clock3 className="w-3.5 h-3.5" />
                           Draft
                         </span>
@@ -278,7 +278,7 @@ export function HistoryView({
                             type="button"
                             disabled={isDeleting}
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-3 py-2 text-xs font-medium text-[#5C6475] bg-[#F6F8FB] hover:bg-[#EEF1F6] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                            className="px-3 py-2 text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] bg-[#F6F8FB] dark:bg-[#1E2633] hover:bg-[#EEF1F6] dark:hover:bg-[#283244] rounded-full transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Cancel
                           </button>
@@ -288,7 +288,7 @@ export function HistoryView({
                           type="button"
                           onClick={() => setConfirmDeleteId(reportId)}
                           aria-label={`Delete report for ${rec.dateKey}`}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#D92D20] bg-[#FEF3F2] hover:bg-[#FEE4E2] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#D92D20] dark:text-[#F97066] bg-[#FEF3F2] dark:bg-[#F04438]/15 hover:bg-[#FEE4E2] dark:hover:bg-[#F04438]/25 rounded-full transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>
@@ -298,7 +298,7 @@ export function HistoryView({
                     <button
                       type="button"
                       onClick={() => onOpenDate(rec.dateKey)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#12B76A] bg-[#ECFDF3] hover:bg-[#D1FADF] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#12B76A] bg-[#ECFDF3] dark:bg-[#12B76A]/15 hover:bg-[#D1FADF] dark:hover:bg-[#12B76A]/25 rounded-full transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>Open Day</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -309,28 +309,28 @@ export function HistoryView({
                 <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   <div className="lg:col-span-7 space-y-3">
                     <div>
-                      <p className="text-xs font-medium text-[#8C95A6] mb-1">Daily Summary</p>
-                      <p className="text-sm text-[#151923] leading-relaxed whitespace-pre-wrap">
+                      <p className="text-xs font-medium text-[#8C95A6] dark:text-[#7B879B] mb-1">Daily Summary</p>
+                      <p className="text-sm text-[#151923] dark:text-[#F1F5F9] leading-relaxed whitespace-pre-wrap">
                         {rec.report?.summary?.trim() || 'No summary added for this date.'}
                       </p>
                     </div>
 
                     {rec.report?.blockers?.trim() && (
-                      <div className="pt-2 border-t border-[#F1F4F9]">
-                        <p className="text-xs font-medium text-[#D92D20] mb-1">Blockers</p>
-                        <p className="text-sm text-[#5C6475] leading-relaxed whitespace-pre-wrap">
+                      <div className="pt-2 border-t border-[#F1F4F9] dark:border-[#232C3B]">
+                        <p className="text-xs font-medium text-[#D92D20] dark:text-[#F97066] mb-1">Blockers</p>
+                        <p className="text-sm text-[#5C6475] dark:text-[#A3B0C2] leading-relaxed whitespace-pre-wrap">
                           {rec.report.blockers}
                         </p>
                       </div>
                     )}
                   </div>
 
-                  <div className="lg:col-span-5 lg:border-l lg:border-[#F1F4F9] lg:pl-6">
-                    <p className="text-xs font-medium text-[#8C95A6] mb-2.5">
+                  <div className="lg:col-span-5 lg:border-l lg:border-[#F1F4F9] dark:lg:border-[#232C3B] lg:pl-6">
+                    <p className="text-xs font-medium text-[#8C95A6] dark:text-[#7B879B] mb-2.5">
                       Projects &amp; Task Breakdown
                     </p>
                     {projSegments.length === 0 ? (
-                      <p className="text-xs text-[#8C95A6]">No time blocks logged</p>
+                      <p className="text-xs text-[#8C95A6] dark:text-[#7B879B]">No time blocks logged</p>
                     ) : (
                       <ul className="space-y-3.5">
                         {projSegments.map((seg) => (
@@ -341,31 +341,31 @@ export function HistoryView({
                                   className="w-2.5 h-2.5 rounded-full shrink-0"
                                   style={{ backgroundColor: seg.color }}
                                 />
-                                <span className="font-semibold text-[#151923] truncate">
+                                <span className="font-semibold text-[#151923] dark:text-[#F1F5F9] truncate">
                                   {seg.name}
                                 </span>
                               </span>
-                              <span className="font-mono tabular-nums font-semibold text-[#151923] shrink-0">
+                              <span className="font-mono tabular-nums font-semibold text-[#151923] dark:text-[#F1F5F9] shrink-0">
                                 {formatDurationMinutes(seg.minutes)}
                               </span>
                             </div>
 
                             {seg.tasks.length > 0 && (
-                              <ul className="ml-1.5 pl-3 border-l border-[#EEF1F6] space-y-1.5 mt-1.5">
+                              <ul className="ml-1.5 pl-3 border-l border-[#EEF1F6] dark:border-[#232C3B] space-y-1.5 mt-1.5">
                                 {seg.tasks.map((t) => (
                                   <li
                                     key={t.key}
                                     className="flex items-start justify-between gap-3 text-xs"
                                   >
-                                    <span className="text-[#5C6475] leading-snug break-words min-w-0">
+                                    <span className="text-[#5C6475] dark:text-[#A3B0C2] leading-snug break-words min-w-0">
                                       {t.label}
                                       {t.count > 1 && (
-                                        <span className="text-[#8C95A6] ml-1.5 font-mono tabular-nums">
+                                        <span className="text-[#8C95A6] dark:text-[#7B879B] ml-1.5 font-mono tabular-nums">
                                           · {t.count}x
                                         </span>
                                       )}
                                     </span>
-                                    <span className="font-mono tabular-nums text-[#5C6475] shrink-0">
+                                    <span className="font-mono tabular-nums text-[#5C6475] dark:text-[#A3B0C2] shrink-0">
                                       {formatDurationMinutes(t.minutes)}
                                     </span>
                                   </li>

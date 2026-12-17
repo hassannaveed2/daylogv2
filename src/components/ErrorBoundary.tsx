@@ -44,15 +44,15 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F6F8FB] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#0D1117] flex items-center justify-center p-6">
           <div className="max-w-md w-full soft-card p-8">
-            <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] text-[#D92D20] flex items-center justify-center mb-5">
+            <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] dark:bg-[#F04438]/15 text-[#D92D20] dark:text-[#F97066] flex items-center justify-center mb-5">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-semibold text-[#151923] mb-2">
+            <h1 className="text-xl font-semibold text-[#151923] dark:text-[#F1F5F9] mb-2">
               Something went wrong
             </h1>
-            <p className="text-sm text-[#5C6475] leading-relaxed mb-6 break-words">
+            <p className="text-sm text-[#5C6475] dark:text-[#A3B0C2] leading-relaxed mb-6 break-words">
               {this.state.message}
             </p>
             <button

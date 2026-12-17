@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import {
   ActiveTimerDraft,
   formatCompactDate,
@@ -105,6 +106,7 @@ export function TodayView({
     createTask,
     updateTaskStatus,
   } = useAuth();
+  const { isDark } = useTheme();
 
   const [timesheetScope, setTimesheetScope] = useState<'day' | 'all'>('day');
   const [chartScope, setChartScope] = useState<'day' | 'weekly' | '14d'>('day');
@@ -592,21 +594,21 @@ export function TodayView({
               <button
                 type="button"
                 onClick={onClearProjectFilter}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#5C6475] bg-white border border-[#E8ECF2] hover:border-[#12B76A] rounded-full transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] bg-white dark:bg-[#151B25] border border-[#E8ECF2] dark:border-[#252E3D] hover:border-[#12B76A] rounded-full transition-colors cursor-pointer"
               >
                 <span
                   className="w-2 h-2 rounded-full"
                   style={{ backgroundColor: selectedProjObj.color }}
                 />
                 <span>{selectedProjObj.name}</span>
-                <X className="w-3.5 h-3.5 text-[#8C95A6]" />
+                <X className="w-3.5 h-3.5 text-[#8C95A6] dark:text-[#7B879B]" />
               </button>
             )}
           </div>
 
-          <div className="text-xs sm:text-sm text-[#5C6475] font-mono tabular-nums">
-            <span className="text-[#8C95A6] font-sans mr-1.5">Logged today:</span>
-            <span className="font-semibold text-[#151923]">
+          <div className="text-xs sm:text-sm text-[#5C6475] dark:text-[#A3B0C2] font-mono tabular-nums">
+            <span className="text-[#8C95A6] dark:text-[#7B879B] font-sans mr-1.5">Logged today:</span>
+            <span className="font-semibold text-[#151923] dark:text-[#F1F5F9]">
               {formatDurationMinutes(totalMinutesSelectedDay)}
             </span>
           </div>
@@ -615,14 +617,14 @@ export function TodayView({
         {/* Timesheet Card */}
         <section className="soft-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <h2 className="font-display text-base font-semibold text-[#151923]">
+            <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
               Timesheet
             </h2>
 
             <div
               role="tablist"
               aria-label="Timesheet range"
-              className="inline-flex items-center p-1 bg-[#F6F8FB] rounded-full"
+              className="inline-flex items-center p-1 bg-[#F6F8FB] dark:bg-[#1E2633] rounded-full"
             >
               <button
                 type="button"
@@ -631,8 +633,8 @@ export function TodayView({
                 onClick={() => setTimesheetScope('day')}
                 className={`px-3.5 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   timesheetScope === 'day'
-                    ? 'bg-white text-[#151923] shadow-xs'
-                    : 'text-[#5C6475] hover:text-[#151923]'
+                    ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                    : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 Selected Day
@@ -644,8 +646,8 @@ export function TodayView({
                 onClick={() => setTimesheetScope('all')}
                 className={`px-3.5 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   timesheetScope === 'all'
-                    ? 'bg-white text-[#151923] shadow-xs'
-                    : 'text-[#5C6475] hover:text-[#151923]'
+                    ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                    : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 All Entries ({timeEntries.length})
@@ -656,23 +658,23 @@ export function TodayView({
           {loadingData ? (
             <div className="space-y-3 py-2">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-11 rounded-xl bg-[#F6F8FB] animate-pulse" />
+                <div key={n} className="h-11 rounded-xl bg-[#F6F8FB] dark:bg-[#1E2633] animate-pulse" />
               ))}
             </div>
           ) : timesheetEntries.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-sm font-medium text-[#151923] mb-1">
+              <p className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9] mb-1">
                 No timesheet entries {timesheetScope === 'day' ? 'for this date' : 'matching filter'}
               </p>
-              <p className="text-xs text-[#8C95A6]">
+              <p className="text-xs text-[#8C95A6] dark:text-[#7B879B]">
                 Use Time Tracking on the right to start the timer or log hours manually.
               </p>
             </div>
           ) : (
             <div className="max-h-[340px] overflow-y-auto overflow-x-auto pr-1">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-white z-10">
-                  <tr className="text-xs font-semibold text-[#12B76A] border-b border-[#F1F4F9]">
+                <thead className="sticky top-0 bg-white dark:bg-[#151B25] z-10">
+                  <tr className="text-xs font-semibold text-[#12B76A] border-b border-[#F1F4F9] dark:border-[#232C3B]">
                     <th className="pb-3 pr-4 font-semibold">Project</th>
                     <th className="pb-3 pr-4 font-semibold">Date</th>
                     <th className="pb-3 pr-4 font-semibold">Note</th>
@@ -680,7 +682,7 @@ export function TodayView({
                     <th className="pb-3 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F4F9]">
+                <tbody className="divide-y divide-[#F1F4F9] dark:divide-[#232C3B]">
                   {timesheetEntries.map((entry) => {
                     const project = projectMap.get(entry.projectId);
                     const letter = (project?.name?.[0] || 'P').toUpperCase();
@@ -694,7 +696,7 @@ export function TodayView({
                               <select
                                 value={editProjectId}
                                 onChange={(e) => setEditProjectId(e.target.value)}
-                                className="sm:col-span-4 px-3 py-1.5 text-xs bg-[#F6F8FB] border border-[#E8ECF2] rounded-lg focus:outline-none focus:border-[#12B76A]"
+                                className="sm:col-span-4 px-3 py-1.5 text-xs text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-lg focus:outline-none focus:border-[#12B76A]"
                               >
                                 {projects.map((p) => (
                                   <option key={p.id} value={p.id}>
@@ -708,7 +710,7 @@ export function TodayView({
                                 maxLength={VALIDATION_LIMITS.MAX_NOTE_LENGTH}
                                 onChange={(e) => setEditNote(e.target.value)}
                                 placeholder="Task note"
-                                className="sm:col-span-4 px-3 py-1.5 text-xs bg-[#F6F8FB] border border-[#E8ECF2] rounded-lg focus:outline-none focus:border-[#12B76A]"
+                                className="sm:col-span-4 px-3 py-1.5 text-xs text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-lg focus:outline-none focus:border-[#12B76A]"
                               />
                               <div className="sm:col-span-2 flex items-center gap-1">
                                 <input
@@ -717,16 +719,16 @@ export function TodayView({
                                   max={1440}
                                   value={editMinutes}
                                   onChange={(e) => setEditMinutes(e.target.value)}
-                                  className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-[#F6F8FB] border border-[#E8ECF2] rounded-lg focus:outline-none focus:border-[#12B76A]"
+                                  className="w-full px-2 py-1.5 text-xs font-mono tabular-nums text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-lg focus:outline-none focus:border-[#12B76A]"
                                 />
-                                <span className="text-[11px] text-[#8C95A6]">m</span>
+                                <span className="text-[11px] text-[#8C95A6] dark:text-[#7B879B]">m</span>
                               </div>
                               <div className="sm:col-span-2 flex items-center justify-end gap-1">
                                 <button
                                   type="button"
                                   onClick={() => setEditingEntryId(null)}
                                   aria-label="Cancel edit"
-                                  className="p-1.5 rounded-lg text-[#8C95A6] hover:bg-[#F1F4F9] cursor-pointer"
+                                  className="p-1.5 rounded-lg text-[#8C95A6] dark:text-[#7B879B] hover:bg-[#F1F4F9] dark:hover:bg-[#1E2633] cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
@@ -747,7 +749,7 @@ export function TodayView({
                     }
 
                     return (
-                      <tr key={entry.id} className="group hover:bg-[#F9FAFC] transition-colors">
+                      <tr key={entry.id} className="group hover:bg-[#F9FAFC] dark:hover:bg-[#1A2230] transition-colors">
                         <td className="py-3 pr-4">
                           <div className="flex items-center gap-3">
                             <span
@@ -756,18 +758,18 @@ export function TodayView({
                             >
                               {letter}
                             </span>
-                            <span className="text-sm font-medium text-[#151923] whitespace-nowrap">
+                            <span className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9] whitespace-nowrap">
                               {project?.name || 'Project'}
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 pr-4 text-xs text-[#5C6475] whitespace-nowrap">
+                        <td className="py-3 pr-4 text-xs text-[#5C6475] dark:text-[#A3B0C2] whitespace-nowrap">
                           {formatShortDate(entry.dateKey)}
                         </td>
-                        <td className="py-3 pr-4 text-xs text-[#5C6475] max-w-[200px] truncate">
+                        <td className="py-3 pr-4 text-xs text-[#5C6475] dark:text-[#A3B0C2] max-w-[200px] truncate">
                           {entry.note || (entry.entryMode === 'timer' ? 'Timer session' : 'Manual log')}
                         </td>
-                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-xs font-semibold text-[#151923] whitespace-nowrap">
+                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-xs font-semibold text-[#151923] dark:text-[#F1F5F9] whitespace-nowrap">
                           {formatDurationMinutes(entry.durationMinutes)}
                         </td>
                         <td className="py-3 text-right whitespace-nowrap">
@@ -776,7 +778,7 @@ export function TodayView({
                               type="button"
                               onClick={() => startEditEntry(entry)}
                               aria-label="Edit entry"
-                              className="p-1.5 rounded-lg text-[#8C95A6] hover:text-[#151923] hover:bg-[#F1F4F9] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#8C95A6] dark:text-[#7B879B] hover:text-[#151923] dark:hover:text-[#F1F5F9] hover:bg-[#F1F4F9] dark:hover:bg-[#1E2633] transition-colors cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -784,7 +786,7 @@ export function TodayView({
                               type="button"
                               onClick={() => void handleDeleteEntry(entry.id)}
                               aria-label="Delete entry"
-                              className="p-1.5 rounded-lg text-[#8C95A6] hover:text-[#D92D20] hover:bg-[#FEF3F2] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#8C95A6] dark:text-[#7B879B] hover:text-[#D92D20] dark:hover:text-[#F97066] hover:bg-[#FEF3F2] dark:hover:bg-[#F04438]/15 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -798,7 +800,7 @@ export function TodayView({
             </div>
           )}
 
-          <div className="pt-4 mt-2 border-t border-[#F1F4F9] text-center">
+          <div className="pt-4 mt-2 border-t border-[#F1F4F9] dark:border-[#232C3B] text-center">
             <button
               type="button"
               onClick={onOpenHistory}
@@ -815,15 +817,15 @@ export function TodayView({
           <section className="md:col-span-7 soft-card p-6">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#151923]">
+                <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
                   Total tracked
                 </h2>
-                <p className="text-xs text-[#8C95A6] mt-0.5">
+                <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
                   {chartScope === 'day'
                     ? formatShortDate(selectedDateKey)
                     : `${rangeStartLabel} – ${rangeEndLabel}`}{' '}
                   ·{' '}
-                  <span className="font-mono tabular-nums text-[#5C6475]">
+                  <span className="font-mono tabular-nums text-[#5C6475] dark:text-[#A3B0C2]">
                     {formatHoursDecimal(windowTotalMinutes)}h
                   </span>
                 </p>
@@ -832,7 +834,7 @@ export function TodayView({
               <div
                 role="tablist"
                 aria-label="Chart date range"
-                className="inline-flex items-center p-0.5 bg-[#F6F8FB] rounded-full"
+                className="inline-flex items-center p-0.5 bg-[#F6F8FB] dark:bg-[#1E2633] rounded-full"
               >
                 {(
                   [
@@ -849,8 +851,8 @@ export function TodayView({
                     onClick={() => setChartScope(opt.id)}
                     className={`px-2.5 py-1 text-[11px] font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                       chartScope === opt.id
-                        ? 'bg-white text-[#151923] shadow-xs'
-                        : 'text-[#5C6475] hover:text-[#151923]'
+                        ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                        : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                     }`}
                   >
                     {opt.label}
@@ -862,10 +864,10 @@ export function TodayView({
             <div className="h-48 w-full">
               {barChartData.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center">
-                  <p className="text-xs font-medium text-[#5C6475]">
+                  <p className="text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2]">
                     No hours logged on {formatShortDate(selectedDateKey)}
                   </p>
-                  <p className="text-[11px] text-[#8C95A6] mt-1">
+                  <p className="text-[11px] text-[#8C95A6] dark:text-[#7B879B] mt-1">
                     Log time or switch to Weekly to view recent days.
                   </p>
                 </div>
@@ -879,19 +881,23 @@ export function TodayView({
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#8C95A6', fontSize: 11 }}
+                      tick={{ fill: isDark ? '#7B879B' : '#8C95A6', fontSize: 11 }}
                     />
                     <Tooltip
-                      cursor={{ fill: '#F6F8FB', radius: 8 }}
+                      cursor={{ fill: isDark ? '#1E2633' : '#F6F8FB', radius: 8 }}
                       labelFormatter={(_label, payload) =>
                         String(payload?.[0]?.payload?.fullLabel || _label || '')
                       }
                       formatter={(value) => [`${Number(value || 0).toFixed(1)}h`, 'Logged']}
                       contentStyle={{
+                        backgroundColor: isDark ? '#151B25' : '#FFFFFF',
                         borderRadius: '12px',
-                        border: '1px solid #EEF1F6',
+                        border: isDark ? '1px solid #252E3D' : '1px solid #EEF1F6',
+                        color: isDark ? '#F1F5F9' : '#151923',
                         fontSize: '12px',
                       }}
+                      itemStyle={{ color: isDark ? '#F1F5F9' : '#151923' }}
+                      labelStyle={{ color: isDark ? '#A3B0C2' : '#5C6475', fontWeight: 600 }}
                     />
                     <Bar
                       dataKey="hours"
@@ -901,13 +907,19 @@ export function TodayView({
                       {barChartData.map((entry) => (
                         <Cell
                           key={entry.key}
-                          fill={entry.hours > 0 ? entry.color : '#EEF1F6'}
+                          fill={
+                            entry.hours > 0
+                              ? entry.color
+                              : isDark
+                              ? '#1E2633'
+                              : '#EEF1F6'
+                          }
                         />
                       ))}
                       <LabelList
                         dataKey="hoursLabel"
                         position="top"
-                        fill="#5C6475"
+                        fill={isDark ? '#A3B0C2' : '#5C6475'}
                         fontSize={10}
                         offset={6}
                       />
@@ -923,11 +935,11 @@ export function TodayView({
             <div className="relative h-44 w-full">
               {donutData.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center">
-                  <div className="w-28 h-28 rounded-full border-[12px] border-[#F1F4F9] flex flex-col items-center justify-center">
-                    <span className="font-mono tabular-nums text-base font-bold text-[#151923]">
+                  <div className="w-28 h-28 rounded-full border-[12px] border-[#F1F4F9] dark:border-[#1E2633] flex flex-col items-center justify-center">
+                    <span className="font-mono tabular-nums text-base font-bold text-[#151923] dark:text-[#F1F5F9]">
                       0h
                     </span>
-                    <span className="text-[11px] text-[#8C95A6]">
+                    <span className="text-[11px] text-[#8C95A6] dark:text-[#7B879B]">
                       {chartScope === 'day' ? formatCompactDate(selectedDateKey) : 'Total'}
                     </span>
                   </div>
@@ -957,19 +969,22 @@ export function TodayView({
                           'Time',
                         ]}
                         contentStyle={{
+                          backgroundColor: isDark ? '#151B25' : '#FFFFFF',
                           borderRadius: '12px',
-                          border: '1px solid #EEF1F6',
+                          border: isDark ? '1px solid #252E3D' : '1px solid #EEF1F6',
+                          color: isDark ? '#F1F5F9' : '#151923',
                           fontSize: '12px',
                         }}
+                        itemStyle={{ color: isDark ? '#F1F5F9' : '#151923' }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
 
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-mono tabular-nums text-lg font-bold text-[#151923]">
+                    <span className="font-mono tabular-nums text-lg font-bold text-[#151923] dark:text-[#F1F5F9]">
                       {formatHoursDecimal(donutTotalMinutes)} h
                     </span>
-                    <span className="text-[11px] text-[#8C95A6]">
+                    <span className="text-[11px] text-[#8C95A6] dark:text-[#7B879B]">
                       {chartScope === 'day' ? formatCompactDate(selectedDateKey) : 'Total'}
                     </span>
                   </div>
@@ -977,9 +992,9 @@ export function TodayView({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-3 border-t border-[#F1F4F9]">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-3 border-t border-[#F1F4F9] dark:border-[#232C3B]">
               {donutData.length === 0 ? (
-                <p className="col-span-2 text-center text-xs text-[#8C95A6]">
+                <p className="col-span-2 text-center text-xs text-[#8C95A6] dark:text-[#7B879B]">
                   Projects appear as you log hours
                 </p>
               ) : (
@@ -989,7 +1004,7 @@ export function TodayView({
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="text-xs text-[#5C6475] truncate">{item.name}</span>
+                    <span className="text-xs text-[#5C6475] dark:text-[#A3B0C2] truncate">{item.name}</span>
                   </div>
                 ))
               )}
@@ -999,12 +1014,12 @@ export function TodayView({
 
         {/* Tasks Overview Card: Pending, Upcoming, Overdue */}
         <section className="soft-card p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1F4F9]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#151923]">
+              <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
                 Tasks Overview
               </h2>
-              <p className="text-xs text-[#8C95A6] mt-0.5">
+              <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
                 Pending, upcoming, and overdue items across your projects
               </p>
             </div>
@@ -1013,7 +1028,7 @@ export function TodayView({
               <div
                 role="tablist"
                 aria-label="Task schedule buckets"
-                className="inline-flex items-center p-1 bg-[#F6F8FB] rounded-full"
+                className="inline-flex items-center p-1 bg-[#F6F8FB] dark:bg-[#1E2633] rounded-full"
               >
                 <button
                   type="button"
@@ -1022,8 +1037,8 @@ export function TodayView({
                   onClick={() => setTaskBucketTab('pending')}
                   className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                     taskBucketTab === 'pending'
-                      ? 'bg-white text-[#151923] shadow-xs'
-                      : 'text-[#5C6475] hover:text-[#151923]'
+                      ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                      : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
                   Pending ({taskBuckets.pending.length})
@@ -1035,8 +1050,8 @@ export function TodayView({
                   onClick={() => setTaskBucketTab('upcoming')}
                   className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                     taskBucketTab === 'upcoming'
-                      ? 'bg-white text-[#151923] shadow-xs'
-                      : 'text-[#5C6475] hover:text-[#151923]'
+                      ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                      : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
                   Upcoming ({taskBuckets.upcoming.length})
@@ -1048,10 +1063,10 @@ export function TodayView({
                   onClick={() => setTaskBucketTab('overdue')}
                   className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                     taskBucketTab === 'overdue'
-                      ? 'bg-white text-[#D92D20] shadow-xs'
+                      ? 'bg-white dark:bg-[#151B25] text-[#D92D20] dark:text-[#F97066] shadow-xs'
                       : taskBuckets.overdue.length > 0
-                      ? 'text-[#D92D20] hover:bg-white/60'
-                      : 'text-[#5C6475] hover:text-[#151923]'
+                      ? 'text-[#D92D20] dark:text-[#F97066] hover:bg-white/60 dark:hover:bg-[#151B25]/60'
+                      : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
                   Overdue ({taskBuckets.overdue.length})
@@ -1070,21 +1085,21 @@ export function TodayView({
 
           {activeBucketTasks.length === 0 ? (
             <div className="py-8 text-center">
-              <p className="text-sm font-medium text-[#151923]">
+              <p className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9]">
                 {taskBucketTab === 'overdue'
                   ? 'No overdue tasks'
                   : taskBucketTab === 'upcoming'
                   ? 'No upcoming scheduled tasks'
                   : 'No pending tasks'}
               </p>
-              <p className="text-xs text-[#8C95A6] mt-1">
+              <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-1">
                 {taskBucketTab === 'overdue'
                   ? 'Everything with a due date is right on track.'
                   : 'Add tasks in the Tasks tab or quick-add panel to organize your day.'}
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#F1F4F9] max-h-[260px] overflow-y-auto pr-1">
+            <ul className="divide-y divide-[#F1F4F9] dark:divide-[#232C3B] max-h-[260px] overflow-y-auto pr-1">
               {activeBucketTasks.map((task) => {
                 const proj = projectMap.get(task.projectId);
                 const isOverdue = task.dueDate !== '' && task.dueDate < todayKey;
@@ -1101,21 +1116,21 @@ export function TodayView({
                         onClick={() => void updateTaskStatus(task.id, 'done')}
                         aria-label={`Complete ${task.title}`}
                         title="Mark done"
-                        className="mt-0.5 text-[#8C95A6] hover:text-[#12B76A] shrink-0 cursor-pointer"
+                        className="mt-0.5 text-[#8C95A6] dark:text-[#7B879B] hover:text-[#12B76A] shrink-0 cursor-pointer"
                       >
                         {task.status === 'in_progress' ? (
-                          <Clock3 className="w-4 h-4 text-[#D97706]" />
+                          <Clock3 className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24]" />
                         ) : (
                           <Circle className="w-4 h-4" />
                         )}
                       </button>
 
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#151923] truncate">
+                        <p className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9] truncate">
                           {task.title}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8C95A6] mt-0.5">
-                          <span className="inline-flex items-center gap-1.5 text-[#5C6475]">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
+                          <span className="inline-flex items-center gap-1.5 text-[#5C6475] dark:text-[#A3B0C2]">
                             <span
                               className="w-1.5 h-1.5 rounded-full shrink-0"
                               style={{ backgroundColor: proj?.color || '#5B52E5' }}
@@ -1128,8 +1143,8 @@ export function TodayView({
                           <span
                             className={
                               task.priority === 'high'
-                                ? 'text-[#D92D20] font-medium'
-                                : 'text-[#8C95A6]'
+                                ? 'text-[#D92D20] dark:text-[#F97066] font-medium'
+                                : 'text-[#8C95A6] dark:text-[#7B879B]'
                             }
                           >
                             {task.priority === 'high'
@@ -1144,10 +1159,10 @@ export function TodayView({
                               <span
                                 className={`inline-flex items-center gap-1 font-mono tabular-nums ${
                                   isOverdue
-                                    ? 'text-[#D92D20] font-medium'
+                                    ? 'text-[#D92D20] dark:text-[#F97066] font-medium'
                                     : isToday
                                     ? 'text-[#12B76A] font-medium'
-                                    : 'text-[#8C95A6]'
+                                    : 'text-[#8C95A6] dark:text-[#7B879B]'
                                 }`}
                               >
                                 <Calendar className="w-3 h-3" />
@@ -1169,7 +1184,7 @@ export function TodayView({
                       type="button"
                       onClick={() => onTrackTask(task)}
                       title="Start live timer on task"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#12B76A] bg-[#ECFDF3] hover:bg-[#D1FADF] rounded-full transition-colors shrink-0 cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#12B76A] bg-[#ECFDF3] dark:bg-[#12B76A]/15 hover:bg-[#D1FADF] dark:hover:bg-[#12B76A]/25 rounded-full transition-colors shrink-0 cursor-pointer whitespace-nowrap"
                     >
                       <Play className="w-3 h-3 fill-current" />
                       <span>Track</span>
@@ -1209,11 +1224,11 @@ export function TodayView({
 
         {/* Daily Report & Last Actions Card */}
         <section className="soft-card p-6">
-          <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-[#F1F4F9]">
+          <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
             <div
               role="tablist"
               aria-label="Right panel view"
-              className="inline-flex items-center p-1 bg-[#F6F8FB] rounded-full"
+              className="inline-flex items-center p-1 bg-[#F6F8FB] dark:bg-[#1E2633] rounded-full"
             >
               <button
                 type="button"
@@ -1222,8 +1237,8 @@ export function TodayView({
                 onClick={() => setRightCardTab('report')}
                 className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   rightCardTab === 'report'
-                    ? 'bg-white text-[#151923] shadow-xs'
-                    : 'text-[#5C6475] hover:text-[#151923]'
+                    ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                    : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 Daily Report
@@ -1235,8 +1250,8 @@ export function TodayView({
                 onClick={() => setRightCardTab('tasks')}
                 className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   rightCardTab === 'tasks'
-                    ? 'bg-white text-[#151923] shadow-xs'
-                    : 'text-[#5C6475] hover:text-[#151923]'
+                    ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                    : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 Tasks ({tasks.filter((t) => t.status !== 'done').length})
@@ -1248,8 +1263,8 @@ export function TodayView({
                 onClick={() => setRightCardTab('actions')}
                 className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   rightCardTab === 'actions'
-                    ? 'bg-white text-[#151923] shadow-xs'
-                    : 'text-[#5C6475] hover:text-[#151923]'
+                    ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                    : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 Recent
@@ -1265,7 +1280,7 @@ export function TodayView({
                       Submitted
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[#8C95A6]">
+                    <span className="inline-flex items-center gap-1 text-[#8C95A6] dark:text-[#7B879B]">
                       <Clock3 className="w-3.5 h-3.5" />
                       {currentReport ? 'Draft' : 'New'}
                     </span>
@@ -1287,7 +1302,7 @@ export function TodayView({
                         type="button"
                         disabled={deletingReport}
                         onClick={() => setConfirmDeleteReport(false)}
-                        className="p-1 text-[#8C95A6] hover:text-[#151923] cursor-pointer"
+                        className="p-1 text-[#8C95A6] dark:text-[#7B879B] hover:text-[#151923] dark:hover:text-[#F1F5F9] cursor-pointer"
                         aria-label="Cancel delete report"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1299,7 +1314,7 @@ export function TodayView({
                       onClick={() => setConfirmDeleteReport(true)}
                       aria-label="Delete daily report"
                       title="Delete daily report"
-                      className="p-1.5 rounded-lg text-[#8C95A6] hover:text-[#D92D20] hover:bg-[#FEF3F2] transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#8C95A6] dark:text-[#7B879B] hover:text-[#D92D20] dark:hover:text-[#F97066] hover:bg-[#FEF3F2] dark:hover:bg-[#F04438]/15 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1312,10 +1327,10 @@ export function TodayView({
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="daily-summary" className="text-xs font-medium text-[#5C6475]">
+                  <label htmlFor="daily-summary" className="text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2]">
                     Daily Summary
                   </label>
-                  <span className="font-mono tabular-nums text-[11px] text-[#8C95A6]">
+                  <span className="font-mono tabular-nums text-[11px] text-[#8C95A6] dark:text-[#7B879B]">
                     {summary.length}/{VALIDATION_LIMITS.MAX_SUMMARY_LENGTH}
                   </span>
                 </div>
@@ -1330,14 +1345,14 @@ export function TodayView({
                       setDirty(true);
                     }}
                     placeholder="What did you accomplish today?"
-                    className="w-full px-3.5 pt-2.5 pb-10 text-sm text-[#151923] bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A] leading-relaxed resize-y"
+                    className="w-full px-3.5 pt-2.5 pb-10 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A] leading-relaxed resize-y"
                   />
                   <button
                     type="button"
                     onClick={handleAutoGenerateSummary}
                     title="Auto-generate summary from tasks worked on"
                     aria-label="Auto-generate summary from tasks worked on"
-                    className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#12B76A] bg-white border border-[#D1FADF] hover:bg-[#ECFDF3] rounded-lg shadow-2xs transition-colors cursor-pointer"
+                    className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#12B76A] bg-white dark:bg-[#151B25] border border-[#D1FADF] dark:border-[#12B76A]/35 hover:bg-[#ECFDF3] dark:hover:bg-[#12B76A]/15 rounded-lg shadow-2xs transition-colors cursor-pointer"
                   >
                     <Wand2 className="w-3.5 h-3.5" />
                     <span>Auto</span>
@@ -1347,10 +1362,10 @@ export function TodayView({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="daily-blockers" className="text-xs font-medium text-[#5C6475]">
+                  <label htmlFor="daily-blockers" className="text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2]">
                     Blockers &amp; Notes
                   </label>
-                  <span className="font-mono tabular-nums text-[11px] text-[#8C95A6]">
+                  <span className="font-mono tabular-nums text-[11px] text-[#8C95A6] dark:text-[#7B879B]">
                     {blockers.length}/{VALIDATION_LIMITS.MAX_BLOCKERS_LENGTH}
                   </span>
                 </div>
@@ -1364,7 +1379,7 @@ export function TodayView({
                     setDirty(true);
                   }}
                   placeholder="Anything blocking progress or carry-over items?"
-                  className="w-full px-3.5 py-2.5 text-sm text-[#151923] bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A] leading-relaxed resize-y"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A] leading-relaxed resize-y"
                 />
               </div>
 
@@ -1373,7 +1388,7 @@ export function TodayView({
                   type="button"
                   disabled={savingReport}
                   onClick={() => void handleSaveReport('draft')}
-                  className="flex-1 py-2.5 text-xs font-semibold text-[#5C6475] bg-[#F6F8FB] hover:bg-[#EEF1F6] disabled:opacity-60 rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex-1 py-2.5 text-xs font-semibold text-[#5C6475] dark:text-[#A3B0C2] bg-[#F6F8FB] dark:bg-[#1E2633] hover:bg-[#EEF1F6] dark:hover:bg-[#283244] disabled:opacity-60 rounded-full transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Save Draft
                 </button>
@@ -1394,11 +1409,11 @@ export function TodayView({
           ) : rightCardTab === 'tasks' ? (
             <div className="space-y-4">
               {openTasksList.length === 0 ? (
-                <p className="text-xs text-[#8C95A6] py-5 text-center">
+                <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] py-5 text-center">
                   No open tasks{selectedProjObj ? ` for ${selectedProjObj.name}` : ''}.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#F1F4F9]">
+                <ul className="divide-y divide-[#F1F4F9] dark:divide-[#232C3B]">
                   {openTasksList.map((task) => {
                     const proj = projectMap.get(task.projectId);
                     return (
@@ -1409,19 +1424,19 @@ export function TodayView({
                             onClick={() => void updateTaskStatus(task.id, 'done')}
                             aria-label={`Complete ${task.title}`}
                             title="Mark done"
-                            className="mt-0.5 text-[#8C95A6] hover:text-[#12B76A] shrink-0 cursor-pointer"
+                            className="mt-0.5 text-[#8C95A6] dark:text-[#7B879B] hover:text-[#12B76A] shrink-0 cursor-pointer"
                           >
                             {task.status === 'in_progress' ? (
-                              <Clock3 className="w-4 h-4 text-[#D97706]" />
+                              <Clock3 className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24]" />
                             ) : (
                               <Circle className="w-4 h-4" />
                             )}
                           </button>
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-[#151923] truncate">
+                            <p className="text-xs font-medium text-[#151923] dark:text-[#F1F5F9] truncate">
                               {task.title}
                             </p>
-                            <p className="text-[11px] text-[#8C95A6] truncate">
+                            <p className="text-[11px] text-[#8C95A6] dark:text-[#7B879B] truncate">
                               {proj?.name || 'Project'}
                               {task.priority === 'high' ? ' · High priority' : ''}
                               {task.dueDate ? ` · ${formatCompactDate(task.dueDate)}` : ''}
@@ -1434,7 +1449,7 @@ export function TodayView({
                           onClick={() => onTrackTask(task)}
                           title="Start timer on task"
                           aria-label={`Track ${task.title}`}
-                          className="p-1.5 rounded-full text-[#12B76A] bg-[#ECFDF3] hover:bg-[#D1FADF] shrink-0 cursor-pointer"
+                          className="p-1.5 rounded-full text-[#12B76A] bg-[#ECFDF3] dark:bg-[#12B76A]/15 hover:bg-[#D1FADF] dark:hover:bg-[#12B76A]/25 shrink-0 cursor-pointer"
                         >
                           <Play className="w-3 h-3 fill-current" />
                         </button>
@@ -1445,13 +1460,13 @@ export function TodayView({
               )}
 
               {activeProjects.length > 0 && (
-                <form onSubmit={(e) => void handleQuickAddTask(e)} className="space-y-2 pt-2 border-t border-[#F1F4F9]">
+                <form onSubmit={(e) => void handleQuickAddTask(e)} className="space-y-2 pt-2 border-t border-[#F1F4F9] dark:border-[#232C3B]">
                   {selectedProjectFilter === 'all' && (
                     <select
                       aria-label="Project for quick task"
                       value={quickTaskProjectId}
                       onChange={(e) => setQuickTaskProjectId(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl text-[#151923] focus:outline-none focus:border-[#12B76A]"
+                      className="w-full px-3 py-1.5 text-xs bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl text-[#151923] dark:text-[#F1F5F9] focus:outline-none focus:border-[#12B76A]"
                     >
                       {activeProjects.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -1467,7 +1482,7 @@ export function TodayView({
                       maxLength={VALIDATION_LIMITS.MAX_TASK_TITLE_LENGTH}
                       onChange={(e) => setQuickTaskTitle(e.target.value)}
                       placeholder="Quick add task..."
-                      className="flex-1 px-3 py-2 text-xs bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                      className="flex-1 px-3 py-2 text-xs text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                     />
                     <button
                       type="submit"
@@ -1491,7 +1506,7 @@ export function TodayView({
               </div>
             </div>
           ) : recentActions.length === 0 ? (
-            <p className="text-xs text-[#8C95A6] py-8 text-center">
+            <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] py-8 text-center">
               Your recent logged sessions will appear here.
             </p>
           ) : (
@@ -1509,16 +1524,16 @@ export function TodayView({
                         {letter}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#151923] truncate">
+                        <p className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9] truncate">
                           {proj?.name || 'Project'}
                         </p>
-                        <p className="text-xs text-[#8C95A6] truncate">
+                        <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] truncate">
                           {formatCompactDate(entry.dateKey)}
                           {entry.note ? ` · ${entry.note}` : ''}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#151923] shrink-0">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#151923] dark:text-[#F1F5F9] shrink-0">
                       {formatDurationMinutes(entry.durationMinutes)}
                     </span>
                   </li>
@@ -1535,18 +1550,18 @@ export function TodayView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-project-modal-title"
-          className="fixed inset-0 z-50 bg-[#151923]/30 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#151923]/30 dark:bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <div className="soft-card max-w-md w-full p-6">
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F1F4F9]">
-              <h2 id="add-project-modal-title" className="font-display text-base font-semibold text-[#151923]">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
+              <h2 id="add-project-modal-title" className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
                 Add new project
               </h2>
               <button
                 type="button"
                 onClick={() => setAddProjectOpen(false)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg text-[#8C95A6] hover:text-[#151923] hover:bg-[#F6F8FB] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#8C95A6] dark:text-[#7B879B] hover:text-[#151923] dark:hover:text-[#F1F5F9] hover:bg-[#F6F8FB] dark:hover:bg-[#1E2633] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1554,7 +1569,7 @@ export function TodayView({
 
             <form onSubmit={(e) => void handleCreateProjectModal(e)} className="space-y-4">
               <div>
-                <label htmlFor="modal-proj-name" className="block text-xs font-medium text-[#5C6475] mb-1.5">
+                <label htmlFor="modal-proj-name" className="block text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] mb-1.5">
                   Project Name
                 </label>
                 <input
@@ -1565,12 +1580,12 @@ export function TodayView({
                   onChange={(e) => setNewProjName(e.target.value)}
                   maxLength={VALIDATION_LIMITS.MAX_PROJECT_NAME_LENGTH}
                   placeholder="e.g. Mobile App V2"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                 />
               </div>
 
               <div>
-                <label htmlFor="modal-proj-area" className="block text-xs font-medium text-[#5C6475] mb-1.5">
+                <label htmlFor="modal-proj-area" className="block text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] mb-1.5">
                   Team or Area (optional)
                 </label>
                 <input
@@ -1580,12 +1595,12 @@ export function TodayView({
                   onChange={(e) => setNewProjArea(e.target.value)}
                   maxLength={VALIDATION_LIMITS.MAX_CLIENT_AREA_LENGTH}
                   placeholder="e.g. Product Engineering"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                 />
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-[#5C6475] mb-2">Color</span>
+                <span className="block text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] mb-2">Color</span>
                 <ProjectColorPicker value={newProjColor} onChange={setNewProjColor} />
               </div>
 
@@ -1593,7 +1608,7 @@ export function TodayView({
                 <button
                   type="button"
                   onClick={() => setAddProjectOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#5C6475] hover:bg-[#F6F8FB] rounded-full cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#5C6475] dark:text-[#A3B0C2] hover:bg-[#F6F8FB] dark:hover:bg-[#1E2633] rounded-full cursor-pointer"
                 >
                   Cancel
                 </button>

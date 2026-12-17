@@ -156,12 +156,12 @@ export function ProjectsView({
   return (
     <div className="space-y-6">
       <section className="soft-card p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#F1F4F9]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#F1F4F9] dark:border-[#232C3B]">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#151923]">
+            <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
               Add Project
             </h2>
-            <p className="text-xs text-[#8C95A6] mt-0.5">
+            <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
               Organize the initiatives or clients you report time against
             </p>
           </div>
@@ -169,7 +169,7 @@ export function ProjectsView({
             <button
               type="button"
               onClick={() => void seedSampleProjects()}
-              className="px-4 py-1.5 text-xs font-semibold text-[#12B76A] bg-[#ECFDF3] hover:bg-[#D1FADF] rounded-full transition-colors cursor-pointer self-start sm:self-auto"
+              className="px-4 py-1.5 text-xs font-semibold text-[#12B76A] bg-[#ECFDF3] dark:bg-[#12B76A]/15 hover:bg-[#D1FADF] dark:hover:bg-[#12B76A]/25 rounded-full transition-colors cursor-pointer self-start sm:self-auto"
             >
               Add 4 sample projects
             </button>
@@ -178,7 +178,7 @@ export function ProjectsView({
 
         <form onSubmit={(e) => void handleCreate(e)} className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
           <div className="sm:col-span-5">
-            <label htmlFor="new-proj-name" className="block text-xs font-medium text-[#5C6475] mb-1.5">
+            <label htmlFor="new-proj-name" className="block text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] mb-1.5">
               Project Name
             </label>
             <input
@@ -188,12 +188,12 @@ export function ProjectsView({
               onChange={(e) => setName(e.target.value)}
               maxLength={VALIDATION_LIMITS.MAX_PROJECT_NAME_LENGTH}
               placeholder="e.g. Web Platform Redesign"
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+              className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
             />
           </div>
 
           <div className="sm:col-span-4">
-            <label htmlFor="new-proj-area" className="block text-xs font-medium text-[#5C6475] mb-1.5">
+            <label htmlFor="new-proj-area" className="block text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] mb-1.5">
               Client / Focus Area (optional)
             </label>
             <input
@@ -203,7 +203,7 @@ export function ProjectsView({
               onChange={(e) => setClientOrArea(e.target.value)}
               maxLength={VALIDATION_LIMITS.MAX_CLIENT_AREA_LENGTH}
               placeholder="e.g. Engineering"
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+              className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
             />
           </div>
 
@@ -219,22 +219,22 @@ export function ProjectsView({
           </div>
 
           <div className="sm:col-span-12 flex flex-wrap items-center gap-3 pt-1">
-            <span className="text-xs text-[#8C95A6]">Color Marker</span>
+            <span className="text-xs text-[#8C95A6] dark:text-[#7B879B]">Color Marker</span>
             <ProjectColorPicker value={color} onChange={setColor} />
           </div>
         </form>
       </section>
 
       <section className="soft-card p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1F4F9]">
-          <h2 className="font-display text-base font-semibold text-[#151923]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
+          <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
             {showArchived ? 'Archived Projects' : 'Active Projects'}
           </h2>
 
           <div
             role="tablist"
             aria-label="Project status filter"
-            className="inline-flex items-center p-1 bg-[#F6F8FB] rounded-full"
+            className="inline-flex items-center p-1 bg-[#F6F8FB] dark:bg-[#1E2633] rounded-full"
           >
             <button
               type="button"
@@ -243,8 +243,8 @@ export function ProjectsView({
               onClick={() => onChangeShowArchived(false)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                 !showArchived
-                  ? 'bg-white text-[#151923] shadow-xs'
-                  : 'text-[#5C6475] hover:text-[#151923]'
+                  ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                  : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
               }`}
             >
               Active ({activeProjects.length})
@@ -256,8 +256,8 @@ export function ProjectsView({
               onClick={() => onChangeShowArchived(true)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                 showArchived
-                  ? 'bg-white text-[#151923] shadow-xs'
-                  : 'text-[#5C6475] hover:text-[#151923]'
+                  ? 'bg-white dark:bg-[#151B25] text-[#151923] dark:text-[#F1F5F9] shadow-xs'
+                  : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
               }`}
             >
               Archived ({archivedProjects.length})
@@ -267,17 +267,17 @@ export function ProjectsView({
 
         {displayedProjects.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm font-medium text-[#151923] mb-1">
+            <p className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9] mb-1">
               {showArchived ? 'No archived projects' : 'No active projects yet'}
             </p>
-            <p className="text-xs text-[#8C95A6]">
+            <p className="text-xs text-[#8C95A6] dark:text-[#7B879B]">
               {showArchived
                 ? 'Archived projects keep their historical hours intact in Analytics and History.'
                 : 'Use the form above to add your first project.'}
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-[#F1F4F9]">
+          <ul className="divide-y divide-[#F1F4F9] dark:divide-[#232C3B]">
             {displayedProjects.map((project) => {
               const stats = projectStats.get(project.id) || { totalMinutes: 0, sessions: 0 };
               const tStats = projectTaskStats.get(project.id) || { open: 0, total: 0 };
@@ -293,7 +293,7 @@ export function ProjectsView({
                         value={editName}
                         maxLength={VALIDATION_LIMITS.MAX_PROJECT_NAME_LENGTH}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="sm:col-span-6 px-3.5 py-2 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                        className="sm:col-span-6 px-3.5 py-2 text-sm text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                       />
                       <input
                         type="text"
@@ -301,7 +301,7 @@ export function ProjectsView({
                         maxLength={VALIDATION_LIMITS.MAX_CLIENT_AREA_LENGTH}
                         onChange={(e) => setEditArea(e.target.value)}
                         placeholder="Team or area"
-                        className="sm:col-span-6 px-3.5 py-2 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                        className="sm:col-span-6 px-3.5 py-2 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -310,7 +310,7 @@ export function ProjectsView({
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#5C6475] hover:bg-[#F6F8FB] rounded-full cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] hover:bg-[#F6F8FB] dark:hover:bg-[#1E2633] rounded-full cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                           <span>Cancel</span>
@@ -343,10 +343,10 @@ export function ProjectsView({
                       {letter}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#151923] truncate">
+                      <p className="text-sm font-medium text-[#151923] dark:text-[#F1F5F9] truncate">
                         {project.name}
                       </p>
-                      <p className="text-xs text-[#8C95A6] truncate">
+                      <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] truncate">
                         {project.clientOrArea || 'Personal'} ·{' '}
                         <span className="font-mono tabular-nums">
                           {formatDurationMinutes(stats.totalMinutes)}
@@ -364,7 +364,7 @@ export function ProjectsView({
                     <button
                       type="button"
                       onClick={() => onOpenProjectTasks(project.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#12B76A] bg-[#ECFDF3] hover:bg-[#D1FADF] rounded-full transition-colors cursor-pointer whitespace-nowrap mr-1"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#12B76A] bg-[#ECFDF3] dark:bg-[#12B76A]/15 hover:bg-[#D1FADF] dark:hover:bg-[#12B76A]/25 rounded-full transition-colors cursor-pointer whitespace-nowrap mr-1"
                     >
                       <CheckSquare className="w-3.5 h-3.5" />
                       <span>Tasks</span>
@@ -373,7 +373,7 @@ export function ProjectsView({
                       type="button"
                       onClick={() => startEdit(project)}
                       aria-label={`Edit ${project.name}`}
-                      className="p-2 rounded-lg text-[#5C6475] hover:text-[#151923] hover:bg-[#F6F8FB] transition-colors cursor-pointer"
+                      className="p-2 rounded-lg text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9] hover:bg-[#F6F8FB] dark:hover:bg-[#1E2633] transition-colors cursor-pointer"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -382,7 +382,7 @@ export function ProjectsView({
                       onClick={() => void handleToggleArchive(project)}
                       aria-label={project.archived ? `Restore ${project.name}` : `Archive ${project.name}`}
                       title={project.archived ? 'Restore project' : 'Archive project'}
-                      className="p-2 rounded-lg text-[#5C6475] hover:text-[#151923] hover:bg-[#F6F8FB] transition-colors cursor-pointer"
+                      className="p-2 rounded-lg text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9] hover:bg-[#F6F8FB] dark:hover:bg-[#1E2633] transition-colors cursor-pointer"
                     >
                       {project.archived ? (
                         <ArchiveRestore className="w-4 h-4" />
@@ -396,7 +396,7 @@ export function ProjectsView({
                         onClick={() => void handleDelete(project)}
                         aria-label={`Delete ${project.name}`}
                         title="Delete unused project"
-                        className="p-2 rounded-lg text-[#8C95A6] hover:text-[#D92D20] hover:bg-[#FEF3F2] transition-colors cursor-pointer"
+                        className="p-2 rounded-lg text-[#8C95A6] dark:text-[#7B879B] hover:text-[#D92D20] dark:hover:text-[#F97066] hover:bg-[#FEF3F2] dark:hover:bg-[#F04438]/15 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -176,10 +176,10 @@ export function TimeTrackerCard({
   if (activeProjects.length === 0) {
     return (
       <section className="soft-card p-6">
-        <h2 className="font-display text-base font-semibold text-[#151923] mb-1">
+        <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9] mb-1">
           Time Tracking
         </h2>
-        <p className="text-xs text-[#8C95A6] mb-4">
+        <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mb-4">
           Add your first project or load starter categories to start tracking.
         </p>
 
@@ -190,7 +190,7 @@ export function TimeTrackerCard({
             onChange={(e) => setQuickProjectName(e.target.value)}
             maxLength={VALIDATION_LIMITS.MAX_PROJECT_NAME_LENGTH}
             placeholder="Project name (e.g. Design System)"
-            className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+            className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
           />
 
           <ProjectColorPicker
@@ -224,10 +224,10 @@ export function TimeTrackerCard({
   return (
     <section className="soft-card p-6">
       <div className="flex items-center justify-between mb-5">
-        <h2 className="font-display text-base font-semibold text-[#151923]">
+        <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
           Time Tracking
         </h2>
-        <span className="text-xs text-[#8C95A6]">
+        <span className="text-xs text-[#8C95A6] dark:text-[#7B879B]">
           {manualMode ? 'Manual log' : activeTimer.isRunning ? 'Recording' : 'Live timer'}
         </span>
       </div>
@@ -238,12 +238,12 @@ export function TimeTrackerCard({
           <div className="text-center py-3">
             <p
               className={`font-mono tabular-nums text-[38px] leading-none font-bold tracking-tight ${
-                activeTimer.isRunning ? 'text-[#12B76A]' : 'text-[#151923]'
+                activeTimer.isRunning ? 'text-[#12B76A]' : 'text-[#151923] dark:text-[#F1F5F9]'
               }`}
             >
               {formatStopwatchMs(timerDisplayMs)}
             </p>
-            <p className="text-xs text-[#8C95A6] mt-2 truncate px-2">
+            <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-2 truncate px-2">
               {activeTimer.note.trim() ||
                 activeProjects.find((p) => p.id === effectiveTimerProjectId)?.name ||
                 'Select project below'}
@@ -255,7 +255,7 @@ export function TimeTrackerCard({
               aria-label="Timer project"
               value={effectiveTimerProjectId}
               onChange={(e) => onUpdateTimerMeta({ projectId: e.target.value })}
-              className="w-full px-3.5 py-2.5 text-sm text-[#151923] bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A] cursor-pointer"
+              className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A] cursor-pointer"
             >
               {activeProjects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -272,20 +272,20 @@ export function TimeTrackerCard({
               maxLength={VALIDATION_LIMITS.MAX_NOTE_LENGTH}
               onChange={(e) => onUpdateTimerMeta({ note: e.target.value })}
               placeholder="What are you working on?"
-              className="w-full px-3.5 py-2.5 text-sm text-[#151923] bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+              className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
             />
           </div>
 
           {/* Toggle Switch Row matching reference style */}
           <div className="flex items-center justify-between py-4">
-            <span className="text-sm text-[#5C6475]">Manual entry mode</span>
+            <span className="text-sm text-[#5C6475] dark:text-[#A3B0C2]">Manual entry mode</span>
             <button
               type="button"
               role="switch"
               aria-checked={manualMode}
               aria-label="Switch to manual entry mode"
               onClick={() => setManualMode(true)}
-              className="w-11 h-6 rounded-full bg-[#E8ECF2] p-0.5 transition-colors cursor-pointer flex items-center"
+              className="w-11 h-6 rounded-full bg-[#E8ECF2] dark:bg-[#2A3446] p-0.5 transition-colors cursor-pointer flex items-center"
             >
               <span className="w-5 h-5 rounded-full bg-white shadow-xs transition-transform translate-x-0" />
             </button>
@@ -320,7 +320,7 @@ export function TimeTrackerCard({
                   <button
                     type="button"
                     onClick={onPauseTimer}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#5C6475] hover:text-[#151923] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9] cursor-pointer"
                   >
                     <Pause className="w-3.5 h-3.5" />
                     <span>Pause</span>
@@ -339,7 +339,7 @@ export function TimeTrackerCard({
                 <button
                   type="button"
                   onClick={onDiscardTimer}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#8C95A6] hover:text-[#D92D20] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#8C95A6] dark:text-[#7B879B] hover:text-[#D92D20] dark:hover:text-[#F97066] cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Discard</span>
@@ -355,7 +355,7 @@ export function TimeTrackerCard({
               aria-label="Manual entry project"
               value={effectiveManualProjectId}
               onChange={(e) => setManualProjectId(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm text-[#151923] bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A] cursor-pointer"
+              className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A] cursor-pointer"
             >
               {activeProjects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -367,7 +367,7 @@ export function TimeTrackerCard({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="manual-hours" className="block text-[11px] font-medium text-[#8C95A6] mb-1">
+                <label htmlFor="manual-hours" className="block text-[11px] font-medium text-[#8C95A6] dark:text-[#7B879B] mb-1">
                   Hours
                 </label>
                 <input
@@ -377,11 +377,11 @@ export function TimeTrackerCard({
                   max={24}
                   value={hoursInput}
                   onChange={(e) => setHoursInput(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                 />
               </div>
               <div>
-                <label htmlFor="manual-minutes" className="block text-[11px] font-medium text-[#8C95A6] mb-1">
+                <label htmlFor="manual-minutes" className="block text-[11px] font-medium text-[#8C95A6] dark:text-[#7B879B] mb-1">
                   Minutes
                 </label>
                 <input
@@ -391,7 +391,7 @@ export function TimeTrackerCard({
                   max={59}
                   value={minutesInput}
                   onChange={(e) => setMinutesInput(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums text-[#151923] dark:text-[#F1F5F9] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
                 />
               </div>
             </div>
@@ -409,7 +409,7 @@ export function TimeTrackerCard({
                   onClick={() =>
                     preset.add ? handlePresetAdd(preset.val) : handlePresetSet(preset.val)
                   }
-                  className="flex-1 py-1.5 text-xs font-mono tabular-nums font-medium text-[#5C6475] bg-[#F1F4F9] hover:bg-[#E8ECF2] rounded-lg transition-colors cursor-pointer"
+                  className="flex-1 py-1.5 text-xs font-mono tabular-nums font-medium text-[#5C6475] dark:text-[#A3B0C2] bg-[#F1F4F9] dark:bg-[#1E2633] hover:bg-[#E8ECF2] dark:hover:bg-[#283244] rounded-lg transition-colors cursor-pointer"
                 >
                   {preset.label}
                 </button>
@@ -423,12 +423,12 @@ export function TimeTrackerCard({
               maxLength={VALIDATION_LIMITS.MAX_NOTE_LENGTH}
               onChange={(e) => setManualNote(e.target.value)}
               placeholder="Brief note of what you worked on"
-              className="w-full px-3.5 py-2.5 text-sm text-[#151923] bg-[#F6F8FB] border border-[#E8ECF2] rounded-xl focus:outline-none focus:border-[#12B76A]"
+              className="w-full px-3.5 py-2.5 text-sm text-[#151923] dark:text-[#F1F5F9] placeholder:text-[#8C95A6] dark:placeholder:text-[#7B879B] bg-[#F6F8FB] dark:bg-[#1E2633] border border-[#E8ECF2] dark:border-[#252E3D] rounded-xl focus:outline-none focus:border-[#12B76A]"
             />
           </div>
 
           <div className="flex items-center justify-between py-4">
-            <span className="text-sm text-[#5C6475]">Manual entry mode</span>
+            <span className="text-sm text-[#5C6475] dark:text-[#A3B0C2]">Manual entry mode</span>
             <button
               type="button"
               role="switch"

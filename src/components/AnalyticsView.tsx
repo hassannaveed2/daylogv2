@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   Bar,
   BarChart,
@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import {
   AnalyticsRangeDays,
   formatCompactDate,
@@ -52,27 +53,27 @@ function CustomBarTooltip({ active, label, payload }: CustomBarTooltipProps) {
   const total = nonZero.reduce((sum, item) => sum + (item.value ?? 0), 0);
 
   return (
-    <div className="bg-white border border-[#EEF1F6] rounded-xl px-3.5 py-2.5 shadow-md text-xs">
-      <div className="flex items-center justify-between gap-4 pb-1.5 mb-1.5 border-b border-[#F1F4F9]">
-        <span className="font-semibold text-[#151923]">{label}</span>
+    <div className="bg-white dark:bg-[#151B25] border border-[#EEF1F6] dark:border-[#252E3D] rounded-xl px-3.5 py-2.5 shadow-md text-xs">
+      <div className="flex items-center justify-between gap-4 pb-1.5 mb-1.5 border-b border-[#F1F4F9] dark:border-[#232C3B]">
+        <span className="font-semibold text-[#151923] dark:text-[#F1F5F9]">{label}</span>
         <span className="font-mono tabular-nums font-semibold text-[#12B76A]">
           {total.toFixed(1)}h
         </span>
       </div>
       {nonZero.length === 0 ? (
-        <span className="text-[#8C95A6]">No hours logged</span>
+        <span className="text-[#8C95A6] dark:text-[#7B879B]">No hours logged</span>
       ) : (
         <div className="space-y-1">
           {nonZero.map((item) => (
             <div key={String(item.dataKey)} className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-1.5 text-[#5C6475]">
+              <span className="flex items-center gap-1.5 text-[#5C6475] dark:text-[#A3B0C2]">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: item.color || '#12B76A' }}
                 />
                 <span className="truncate max-w-[140px]">{item.name}</span>
               </span>
-              <span className="font-mono tabular-nums text-[#151923]">
+              <span className="font-mono tabular-nums text-[#151923] dark:text-[#F1F5F9]">
                 {Number(item.value || 0).toFixed(1)}h
               </span>
             </div>
@@ -99,9 +100,9 @@ function CustomPieTooltip({ active, payload }: CustomPieTooltipProps) {
   const pct = item.payload?.pct ?? 0;
 
   return (
-    <div className="bg-white border border-[#EEF1F6] rounded-xl px-3 py-2 shadow-md text-xs">
-      <p className="font-semibold text-[#151923] mb-0.5">{item.name}</p>
-      <p className="font-mono tabular-nums text-[#5C6475]">
+    <div className="bg-white dark:bg-[#151B25] border border-[#EEF1F6] dark:border-[#252E3D] rounded-xl px-3 py-2 shadow-md text-xs">
+      <p className="font-semibold text-[#151923] dark:text-[#F1F5F9] mb-0.5">{item.name}</p>
+      <p className="font-mono tabular-nums text-[#5C6475] dark:text-[#A3B0C2]">
         {formatDurationMinutes(minutes)} ({pct}%)
       </p>
     </div>
@@ -116,6 +117,7 @@ export function AnalyticsView({
   onOpenDate,
 }: AnalyticsViewProps) {
   const { profile, projects, timeEntries, dailyReports, loadingData } = useAuth();
+  const { isDark } = useTheme();
 
   const todayKey = toLocalDateKey();
   const dailyGoalHours = profile?.dailyGoalHours ?? 8;
@@ -248,7 +250,7 @@ export function AnalyticsView({
         <div
           role="tablist"
           aria-label="Analytics timeframe"
-          className="inline-flex items-center p-1 bg-white border border-[#EEF1F6] rounded-full self-start"
+          className="inline-flex items-center p-1 bg-white dark:bg-[#151B25] border border-[#EEF1F6] dark:border-[#232C3B] rounded-full self-start"
         >
           {([7, 14, 30] as AnalyticsRangeDays[]).map((days) => (
             <button
@@ -260,7 +262,7 @@ export function AnalyticsView({
               className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                 rangeDays === days
                   ? 'bg-[#12B76A] text-white'
-                  : 'text-[#5C6475] hover:text-[#151923]'
+                  : 'text-[#5C6475] dark:text-[#A3B0C2] hover:text-[#151923] dark:hover:text-[#F1F5F9]'
               }`}
             >
               Last {days} Days
@@ -269,14 +271,14 @@ export function AnalyticsView({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <label htmlFor="analytics-project-filter" className="text-xs font-medium text-[#5C6475]">
+          <label htmlFor="analytics-project-filter" className="text-xs font-medium text-[#5C6475] dark:text-[#A3B0C2]">
             Project
           </label>
           <select
             id="analytics-project-filter"
             value={filterProjectId}
             onChange={(e) => onChangeFilterProjectId(e.target.value)}
-            className="px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#EEF1F6] rounded-full text-[#151923] focus:outline-none focus:border-[#12B76A] cursor-pointer"
+            className="px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-[#151B25] border border-[#EEF1F6] dark:border-[#232C3B] rounded-full text-[#151923] dark:text-[#F1F5F9] focus:outline-none focus:border-[#12B76A] cursor-pointer"
           >
             <option value="all">All Projects</option>
             {projects.map((p) => (
@@ -291,31 +293,31 @@ export function AnalyticsView({
       {/* 4-Column KPI Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="soft-card p-5">
-          <p className="text-xs text-[#8C95A6] mb-1">Total Hours ({rangeDays}d)</p>
-          <p className="font-mono tabular-nums text-2xl font-bold text-[#151923]">
+          <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mb-1">Total Hours ({rangeDays}d)</p>
+          <p className="font-mono tabular-nums text-2xl font-bold text-[#151923] dark:text-[#F1F5F9]">
             {formatHoursDecimal(totalMinutes)}h
           </p>
-          <p className="text-xs text-[#5C6475] mt-1 tabular-nums">
+          <p className="text-xs text-[#5C6475] dark:text-[#A3B0C2] mt-1 tabular-nums">
             {filteredEntries.length} logged sessions
           </p>
         </div>
 
         <div className="soft-card p-5">
-          <p className="text-xs text-[#8C95A6] mb-1">Active Day Average</p>
-          <p className="font-mono tabular-nums text-2xl font-bold text-[#151923]">
+          <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mb-1">Active Day Average</p>
+          <p className="font-mono tabular-nums text-2xl font-bold text-[#151923] dark:text-[#F1F5F9]">
             {formatDurationMinutes(dailyAverageMinutes)}
           </p>
-          <p className="text-xs text-[#5C6475] mt-1 tabular-nums">
+          <p className="text-xs text-[#5C6475] dark:text-[#A3B0C2] mt-1 tabular-nums">
             Across {activeDaysCount} active {activeDaysCount === 1 ? 'day' : 'days'}
           </p>
         </div>
 
         <div className="soft-card p-5">
-          <p className="text-xs text-[#8C95A6] mb-1">Top Focus Project</p>
-          <p className="font-display text-xl font-bold text-[#151923] truncate">
+          <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mb-1">Top Focus Project</p>
+          <p className="font-display text-xl font-bold text-[#151923] dark:text-[#F1F5F9] truncate">
             {topProject ? topProject.name : '—'}
           </p>
-          <p className="text-xs text-[#5C6475] mt-1 font-mono tabular-nums">
+          <p className="text-xs text-[#5C6475] dark:text-[#A3B0C2] mt-1 font-mono tabular-nums">
             {topProject
               ? `${formatDurationMinutes(topProject.minutes)} · ${topProject.pct}% share`
               : 'No time logged yet'}
@@ -323,11 +325,11 @@ export function AnalyticsView({
         </div>
 
         <div className="soft-card p-5">
-          <p className="text-xs text-[#8C95A6] mb-1">Reports Submitted</p>
+          <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mb-1">Reports Submitted</p>
           <p className="font-mono tabular-nums text-2xl font-bold text-[#12B76A]">
             {submittedReportsInRange}
           </p>
-          <p className="text-xs text-[#5C6475] mt-1 tabular-nums">
+          <p className="text-xs text-[#5C6475] dark:text-[#A3B0C2] mt-1 tabular-nums">
             Out of {rangeDays} days in range
           </p>
         </div>
@@ -340,10 +342,10 @@ export function AnalyticsView({
         </div>
       ) : filteredEntries.length === 0 ? (
         <section className="soft-card p-12 text-center">
-          <h2 className="font-display text-lg font-semibold text-[#151923] mb-2">
+          <h2 className="font-display text-lg font-semibold text-[#151923] dark:text-[#F1F5F9] mb-2">
             No hours logged in this window yet
           </h2>
-          <p className="text-sm text-[#5C6475] max-w-md mx-auto mb-6">
+          <p className="text-sm text-[#5C6475] dark:text-[#A3B0C2] max-w-md mx-auto mb-6">
             Start tracking time on your projects from the Dashboard and your graphs will
             update automatically.
           </p>
@@ -360,16 +362,16 @@ export function AnalyticsView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Daily Stacked Hours Bar Chart */}
           <section className="lg:col-span-7 soft-card p-6">
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F1F4F9]">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#151923]">
+                <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
                   Daily Hours by Project
                 </h2>
-                <p className="text-xs text-[#8C95A6] mt-0.5">
+                <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
                   Dashed line marks your {dailyGoalHours}h daily target
                 </p>
               </div>
-              <span className="font-mono tabular-nums text-xs text-[#5C6475]">
+              <span className="font-mono tabular-nums text-xs text-[#5C6475] dark:text-[#A3B0C2]">
                 {formatHoursDecimal(totalMinutes)}h total
               </span>
             </div>
@@ -380,27 +382,31 @@ export function AnalyticsView({
                   data={dailyChartData}
                   margin={{ top: 10, right: 8, left: -16, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F4F9" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke={isDark ? '#232C3B' : '#F1F4F9'}
+                  />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: '#8C95A6', fontSize: 11 }}
-                    axisLine={{ stroke: '#EEF1F6' }}
+                    tick={{ fill: isDark ? '#7B879B' : '#8C95A6', fontSize: 11 }}
+                    axisLine={{ stroke: isDark ? '#232C3B' : '#EEF1F6' }}
                     tickLine={false}
                     minTickGap={16}
                   />
                   <YAxis
-                    tick={{ fill: '#8C95A6', fontSize: 11 }}
+                    tick={{ fill: isDark ? '#7B879B' : '#8C95A6', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     unit="h"
                   />
                   <Tooltip
                     content={<CustomBarTooltip />}
-                    cursor={{ fill: '#F6F8FB', opacity: 0.7 }}
+                    cursor={{ fill: isDark ? '#1E2633' : '#F6F8FB', opacity: 0.7 }}
                   />
                   <ReferenceLine
                     y={dailyGoalHours}
-                    stroke="#8C95A6"
+                    stroke={isDark ? '#7B879B' : '#8C95A6'}
                     strokeDasharray="4 4"
                     strokeWidth={1}
                   />
@@ -424,11 +430,11 @@ export function AnalyticsView({
 
           {/* Project Share Donut & Breakdown */}
           <section className="lg:col-span-5 soft-card p-6">
-            <div className="pb-4 mb-4 border-b border-[#F1F4F9]">
-              <h2 className="font-display text-base font-semibold text-[#151923]">
+            <div className="pb-4 mb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
+              <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
                 Project Distribution
               </h2>
-              <p className="text-xs text-[#8C95A6] mt-0.5">
+              <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
                 Share of tracked time across projects
               </p>
             </div>
@@ -456,14 +462,14 @@ export function AnalyticsView({
               </ResponsiveContainer>
 
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-mono tabular-nums text-xl font-bold text-[#151923]">
+                <span className="font-mono tabular-nums text-xl font-bold text-[#151923] dark:text-[#F1F5F9]">
                   {formatHoursDecimal(totalMinutes)} h
                 </span>
-                <span className="text-[11px] text-[#8C95A6]">Total</span>
+                <span className="text-[11px] text-[#8C95A6] dark:text-[#7B879B]">Total</span>
               </div>
             </div>
 
-            <ul className="mt-4 divide-y divide-[#F1F4F9]">
+            <ul className="mt-4 divide-y divide-[#F1F4F9] dark:divide-[#232C3B]">
               {projectDistribution.map((item) => (
                 <li
                   key={item.projectId}
@@ -474,9 +480,9 @@ export function AnalyticsView({
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="font-medium text-[#151923] truncate">{item.name}</span>
+                    <span className="font-medium text-[#151923] dark:text-[#F1F5F9] truncate">{item.name}</span>
                   </div>
-                  <div className="font-mono tabular-nums text-xs text-[#5C6475] shrink-0">
+                  <div className="font-mono tabular-nums text-xs text-[#5C6475] dark:text-[#A3B0C2] shrink-0">
                     {formatDurationMinutes(item.minutes)} · {item.pct}%
                   </div>
                 </li>
@@ -488,16 +494,16 @@ export function AnalyticsView({
 
       {/* Daily Rhythm & Report Cadence Strip */}
       <section className="soft-card p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-[#F1F4F9]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-[#F1F4F9] dark:border-[#232C3B]">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#151923]">
+            <h2 className="font-display text-base font-semibold text-[#151923] dark:text-[#F1F5F9]">
               Daily Cadence &amp; Report Check-ins
             </h2>
-            <p className="text-xs text-[#8C95A6] mt-0.5">
+            <p className="text-xs text-[#8C95A6] dark:text-[#7B879B] mt-0.5">
               Click any date to inspect or update its time logs and daily report
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-[#5C6475]">
+          <div className="flex items-center gap-4 text-xs text-[#5C6475] dark:text-[#A3B0C2]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#12B76A]" />
               Submitted
@@ -507,7 +513,7 @@ export function AnalyticsView({
               Draft
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#E8ECF2]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E8ECF2] dark:bg-[#3A465C]" />
               No report
             </span>
           </div>
@@ -523,6 +529,8 @@ export function AnalyticsView({
                 ? '#12B76A'
                 : status === 'draft'
                 ? '#F79009'
+                : isDark
+                ? '#3A465C'
                 : '#D0D7E2';
 
             return (
@@ -530,10 +538,10 @@ export function AnalyticsView({
                 key={dk}
                 type="button"
                 onClick={() => onOpenDate(dk)}
-                className="text-left p-3 rounded-xl border border-[#F1F4F9] hover:border-[#12B76A]/60 bg-[#F9FAFC] transition-colors cursor-pointer"
+                className="text-left p-3 rounded-xl border border-[#F1F4F9] dark:border-[#232C3B] hover:border-[#12B76A]/60 bg-[#F9FAFC] dark:bg-[#1A2230] transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-1 mb-2">
-                  <span className="text-xs font-medium text-[#151923]">
+                  <span className="text-xs font-medium text-[#151923] dark:text-[#F1F5F9]">
                     {formatCompactDate(dk)}
                   </span>
                   <span
@@ -541,10 +549,10 @@ export function AnalyticsView({
                     style={{ backgroundColor: dotColor }}
                   />
                 </div>
-                <p className="font-mono tabular-nums text-sm font-bold text-[#151923]">
+                <p className="font-mono tabular-nums text-sm font-bold text-[#151923] dark:text-[#F1F5F9]">
                   {hrs.toFixed(1)}h
                 </p>
-                <p className="text-[11px] text-[#8C95A6] mt-0.5 capitalize">
+                <p className="text-[11px] text-[#8C95A6] dark:text-[#7B879B] mt-0.5 capitalize">
                   {status || 'Unreported'}
                 </p>
               </button>

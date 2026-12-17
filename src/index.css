@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -7,6 +8,7 @@
 }
 
 :root {
+  color-scheme: light;
   --bg-canvas: #F6F8FB;
   --bg-rail: #1C212D;
   --bg-surface: #FFFFFF;
@@ -18,6 +20,21 @@
   --accent-green: #12B76A;
   --accent-green-hover: #0E9F5B;
   --accent-green-soft: #ECFDF3;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #0D1117;
+  --bg-rail: #090C11;
+  --bg-surface: #151B25;
+  --bg-muted: #1E2633;
+  --border-hairline: #252E3D;
+  --text-primary: #F1F5F9;
+  --text-secondary: #A3B0C2;
+  --text-muted: #7B879B;
+  --accent-green: #12B76A;
+  --accent-green-hover: #0E9F5B;
+  --accent-green-soft: rgba(18, 183, 106, 0.14);
 }
 
 @layer base {
@@ -42,6 +59,11 @@
     background-color: #D1FADF;
     color: #151923;
   }
+
+  .dark ::selection {
+    background-color: rgba(18, 183, 106, 0.3);
+    color: #F1F5F9;
+  }
 }
 
 .tabular-nums {
@@ -49,8 +71,13 @@
 }
 
 .soft-card {
-  background-color: #FFFFFF;
+  background-color: var(--bg-surface);
   border: 1px solid #EEF1F6;
   border-radius: 1.25rem;
   box-shadow: 0 6px 24px -6px rgba(17, 24, 39, 0.05);
+}
+
+.dark .soft-card {
+  border-color: #232C3B;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
 }

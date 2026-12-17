@@ -3,6 +3,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HistoryView } from './components/HistoryView';
 import { LoginDashboard } from './components/LoginDashboard';
+import { NotificationPopup, NotificationPopupPayload } from './components/NotificationPopup';
 import { ProjectsView } from './components/ProjectsView';
 import { Sidebar } from './components/Sidebar';
 import { TasksView } from './components/TasksView';
@@ -10,6 +11,14 @@ import { ToastContainer, ToastItem } from './components/Toast';
 import { TodayView } from './components/TodayView';
 import { getTaskAlertKey, TopBar } from './components/TopBar';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import {
+  getPakistanTimeInfo,
+  getSlotStorageToken,
+  PakistanTimeInfo,
+  playNotificationChime,
+  unlockNotificationAudio,
+} from './lib/notifications';
 import {
   ActiveTimerDraft,
   AnalyticsRangeDays,
@@ -55,14 +64,31 @@ function getAlertStorageKey(uid: string): string {
   return `daylog_read_alerts_v1_${uid}`;
 }
 
-function loadReadAlertKeys(uid: string): string[] {
+function getSentSlotsStorageKey(uid: string): string {
+  return `daylog_sent_slots_v1_${uid}`;
+}
+
+function getSoundPrefStorageKey(uid: string): string {
+  return `daylog_notif_sound_v1_${uid}`;
+}
+
+function loadStringArray(key: string): string[] {
   try {
-    const raw = localStorage.getItem(getAlertStorageKey(uid));
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
   } catch {
     return [];
+  }
+}
+
+function loadSoundPref(uid: string): boolean {
+  try {
+    const raw = localStorage.getItem(getSoundPrefStorageKey(uid));
+    return raw === null ? true : raw === 'true';
+  } catch {
+    return true;
   }
 }
 
@@ -82,7 +108,11 @@ function WorkspaceApp() {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [readAlertKeys, setReadAlertKeys] = useState<string[]>([]);
-  const notifiedAlertKeysRef = useRef<Set<string>>(new Set());
+  const [sentSlotKeys, setSentSlotKeys] = useState<string[]>([]);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [pktTime, setPktTime] = useState<PakistanTimeInfo>(() => getPakistanTimeInfo());
+  const [activePopup, setActivePopup] = useState<NotificationPopupPayload | null>(null);
+  const dispatchedSessionSlotsRef = useRef<Set<string>>(new Set());
 
   const notify = useCallback((message: string, tone: 'success' | 'info' | 'error' = 'success') => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -96,15 +126,39 @@ function WorkspaceApp() {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  // Keep Pakistan GMT+5 clock fresh so 10:00 AM and 8:00 PM windows fire while app stays open
   useEffect(() => {
-    notifiedAlertKeysRef.current = new Set();
+    const tick = () => setPktTime(getPakistanTimeInfo());
+    tick();
+    const interval = window.setInterval(tick, 15000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Unlock Web Audio on first user gesture so scheduled chimes can play cleanly
+  useEffect(() => {
+    const handleUnlock = () => unlockNotificationAudio();
+    window.addEventListener('pointerdown', handleUnlock, { once: true, passive: true });
+    window.addEventListener('keydown', handleUnlock, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    dispatchedSessionSlotsRef.current = new Set();
+    setActivePopup(null);
     if (!user) {
       setActiveTimer({ ...EMPTY_TIMER, dateKey: toLocalDateKey() });
       setReadAlertKeys([]);
+      setSentSlotKeys([]);
+      setSoundEnabled(true);
       return;
     }
     setActiveTimer(loadTimerDraft(user.uid));
-    setReadAlertKeys(loadReadAlertKeys(user.uid));
+    setReadAlertKeys(loadStringArray(getAlertStorageKey(user.uid)));
+    setSentSlotKeys(loadStringArray(getSentSlotsStorageKey(user.uid)));
+    setSoundEnabled(loadSoundPref(user.uid));
   }, [user]);
 
   useEffect(() => {
@@ -115,6 +169,24 @@ function WorkspaceApp() {
       // Ignore storage quota errors
     }
   }, [user, readAlertKeys]);
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      localStorage.setItem(getSentSlotsStorageKey(user.uid), JSON.stringify(sentSlotKeys.slice(-60)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [user, sentSlotKeys]);
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      localStorage.setItem(getSoundPrefStorageKey(user.uid), String(soundEnabled));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [user, soundEnabled]);
 
   useEffect(() => {
     if (!user) return;
@@ -275,44 +347,104 @@ function WorkspaceApp() {
     [timeEntries, todayKey]
   );
 
-  // Send in-app toast & optional desktop notification when open tasks reach their due date
+  const dispatchNotificationPopup = useCallback(
+    (dueTasks: Task[], slotLabel: string, timeInfo: PakistanTimeInfo, isPreview = false) => {
+      const headline =
+        dueTasks.length === 0
+          ? 'Notification chime & popup preview'
+          : dueTasks.length === 1
+            ? dueTasks[0].dueDate < timeInfo.dateKey
+              ? `Overdue task: ${dueTasks[0].title}`
+              : `Due today: ${dueTasks[0].title}`
+            : `${dueTasks.length} tasks due or overdue`;
+
+      setActivePopup({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        headline,
+        slotLabel,
+        pktClock: timeInfo.formattedClock,
+        pktDateKey: timeInfo.dateKey,
+        tasks: dueTasks,
+        isPreview,
+      });
+
+      if (soundEnabled) {
+        void playNotificationChime();
+      }
+
+      if (
+        !isPreview &&
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        Notification.permission === 'granted'
+      ) {
+        try {
+          const body =
+            dueTasks.length === 1
+              ? `${dueTasks[0].title} (${dueTasks[0].dueDate === timeInfo.dateKey ? 'Due today' : `Due ${dueTasks[0].dueDate}`})`
+              : `${dueTasks.length} tasks require your attention (${slotLabel}).`;
+          new Notification('Daylog Task Alert (PKT)', { body });
+        } catch {
+          // Ignore browser notification restrictions inside sandboxed iframes
+        }
+      }
+    },
+    [soundEnabled]
+  );
+
+  // Scheduled notification dispatch: ONLY at Start of Day (10:00 AM PKT) and Day End (8:00 PM PKT), GMT+5
   useEffect(() => {
     if (!user || loadingData) return;
+    if (!pktTime.activeSlot || !pktTime.activeSlotLabel) return;
+
+    const slotToken = getSlotStorageToken(pktTime.dateKey, pktTime.activeSlot);
+    if (sentSlotKeys.includes(slotToken) || dispatchedSessionSlotsRef.current.has(slotToken)) {
+      return;
+    }
+
     const readSet = new Set(readAlertKeys);
-    const newlyDue = tasks.filter((t) => {
-      if (t.status === 'done' || !t.dueDate || t.dueDate > todayKey) return false;
-      const key = getTaskAlertKey(t);
-      return !readSet.has(key) && !notifiedAlertKeysRef.current.has(key);
-    });
-    if (newlyDue.length === 0) return;
+    const dueTasks = tasks
+      .filter(
+        (t) =>
+          t.status !== 'done' &&
+          Boolean(t.dueDate) &&
+          t.dueDate <= pktTime.dateKey &&
+          !readSet.has(getTaskAlertKey(t))
+      )
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
-    for (const task of newlyDue) {
-      notifiedAlertKeysRef.current.add(getTaskAlertKey(task));
-    }
+    if (dueTasks.length === 0) return;
 
-    if (newlyDue.length === 1) {
-      const only = newlyDue[0];
-      const msg =
-        only.dueDate === todayKey
-          ? `Task due today: ${only.title}`
-          : `Overdue task alert: ${only.title}`;
-      notify(msg, 'info');
-    } else {
-      notify(`${newlyDue.length} tasks have reached their due date — check notifications.`, 'info');
-    }
+    dispatchedSessionSlotsRef.current.add(slotToken);
+    setSentSlotKeys((prev) => (prev.includes(slotToken) ? prev : [...prev.slice(-60), slotToken]));
+    dispatchNotificationPopup(dueTasks, pktTime.activeSlotLabel, pktTime, false);
+  }, [user, loadingData, tasks, readAlertKeys, sentSlotKeys, pktTime, dispatchNotificationPopup]);
 
-    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-      try {
-        const body =
-          newlyDue.length === 1
-            ? `${newlyDue[0].title} (${newlyDue[0].dueDate === todayKey ? 'Due today' : `Due ${newlyDue[0].dueDate}`})`
-            : `${newlyDue.length} tasks are due today or overdue.`;
-        new Notification('Daylog Task Due-Date Alert', { body });
-      } catch {
-        // Ignore browser notification restrictions inside sandboxed iframes
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        unlockNotificationAudio();
+        void playNotificationChime();
       }
-    }
-  }, [user, loadingData, tasks, readAlertKeys, todayKey, notify]);
+      notify(next ? 'Notification sound enabled.' : 'Notification sound muted.', 'info');
+      return next;
+    });
+  }, [notify]);
+
+  const handlePreviewNotification = useCallback(() => {
+    unlockNotificationAudio();
+    const currentPkt = getPakistanTimeInfo();
+    const dueNow = tasks
+      .filter((t) => t.status !== 'done' && Boolean(t.dueDate) && t.dueDate <= currentPkt.dateKey)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const sampleTasks =
+      dueNow.length > 0
+        ? dueNow
+        : tasks.filter((t) => t.status !== 'done').slice(0, 2);
+    const previewLabel = currentPkt.activeSlotLabel || 'Preview · PKT Schedule (10 AM / 8 PM)';
+    dispatchNotificationPopup(sampleTasks, previewLabel, currentPkt, true);
+  }, [tasks, dispatchNotificationPopup]);
 
   const handleMarkAlertRead = useCallback((alertKey: string) => {
     setReadAlertKeys((prev) => (prev.includes(alertKey) ? prev : [...prev, alertKey]));
@@ -326,18 +458,18 @@ function WorkspaceApp() {
     (task: Task) => {
       handleMarkAlertRead(getTaskAlertKey(task));
       setSelectedProjectFilter(task.projectId);
-      setTaskStatusFilter(task.dueDate < todayKey ? 'overdue' : 'due_today');
+      setTaskStatusFilter(task.dueDate < pktTime.dateKey ? 'overdue' : 'due_today');
       setActiveView('tasks');
     },
-    [handleMarkAlertRead, todayKey]
+    [handleMarkAlertRead, pktTime.dateKey]
   );
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F6F8FB] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#0D1117] flex items-center justify-center">
         <div className="text-center space-y-2">
-          <p className="font-display text-lg font-semibold text-[#151923]">Daylog</p>
-          <p className="text-xs text-[#8C95A6]">Preparing your workspace...</p>
+          <p className="font-display text-lg font-semibold text-[#151923] dark:text-[#F1F5F9]">Daylog</p>
+          <p className="text-xs text-[#8C95A6] dark:text-[#7B879B]">Preparing your workspace...</p>
         </div>
       </div>
     );
@@ -348,7 +480,7 @@ function WorkspaceApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FB] text-[#151923] flex overflow-x-clip">
+    <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#0D1117] text-[#151923] dark:text-[#F1F5F9] flex overflow-x-clip">
       <Sidebar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -388,6 +520,10 @@ function WorkspaceApp() {
           onOpenSidebarDrawer={() => setMobileDrawerOpen(true)}
           tasks={tasks}
           projects={projects}
+          pktTime={pktTime}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
+          onPreviewNotification={handlePreviewNotification}
           readAlertKeys={readAlertKeys}
           onMarkAlertRead={handleMarkAlertRead}
           onMarkAllAlertsRead={handleMarkAllAlertsRead}
@@ -463,6 +599,22 @@ function WorkspaceApp() {
         </main>
       </div>
 
+      <NotificationPopup
+        popup={activePopup}
+        projects={projects}
+        onDismiss={() => setActivePopup(null)}
+        onOpenTask={handleOpenAlertTask}
+        onOpenAllTasks={() => {
+          setSelectedProjectFilter('all');
+          setTaskStatusFilter('due_today');
+          setActiveView('tasks');
+        }}
+        onTrackTask={(task) => {
+          handleMarkAlertRead(getTaskAlertKey(task));
+          handleTrackTask(task);
+        }}
+      />
+
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
@@ -470,10 +622,12 @@ function WorkspaceApp() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <AuthProvider>
-        <WorkspaceApp />
-      </AuthProvider>
-    </ErrorBoundary>
+    <ThemeProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <WorkspaceApp />
+        </AuthProvider>
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }
